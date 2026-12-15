@@ -10,7 +10,9 @@ Controle financeiro pessoal, feito para usar no celular. 富む (*tomu*) é "pro
 
 - Entradas, gastos, gastos fixos, assinaturas, parcelamentos e investimentos
 - Resumo do mês, saldo livre, tetos por categoria e evolução
-- Exportar e restaurar backup em arquivo
+- Backup em arquivo, com senha (criptografado) ou sem
+- Planilha CSV do mês, do ano ou de tudo, para Excel e Google Planilhas
+- Senha opcional para abrir o app
 - Pode ser instalado na tela inicial do celular e foi feito para abrir também sem internet
 
 ## Onde ficam os dados
@@ -19,7 +21,14 @@ Só no navegador do aparelho em que você usa o app. Nada é enviado para servid
 
 - Cada aparelho tem a sua própria lista. Para levar os dados de um para outro, exporte o backup e importe no outro (a importação substitui o que já estiver lá).
 - Limpar os dados do navegador apaga os lançamentos. Faça backup com frequência.
-- **Não coloque arquivos de backup neste repositório:** ele é público.
+- **Não coloque arquivos de backup nem planilhas neste repositório:** ele é público.
+
+## Senhas
+
+- **Senha do app:** ligue em Evolução > Senha do app. O app pede a senha ao abrir e depois de 2 minutos fora dele. Ela esconde a tela, mas não criptografa o que o navegador guarda: alguém com conhecimento técnico e acesso ao aparelho desbloqueado ainda consegue chegar aos dados.
+- **Senha do backup:** criptografa o arquivo (AES-256-GCM, chave derivada por PBKDF2). Sem a senha, ele não abre.
+- Nenhuma das duas pode ser recuperada. Quem esquece a senha do app precisa apagar os dados do aparelho e restaurar um backup.
+- A planilha CSV sai sem senha.
 
 ## Instalar no celular
 
