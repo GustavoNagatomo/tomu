@@ -42,19 +42,20 @@
     return h('div', { class: 'chart-donut' }, svg, legend);
   };
 
-  /* 2. Saídas por categoria: barras horizontais + marca de teto */
+  /* 2. Saídas por categoria: ícone, barra horizontal e, se houver, marca de teto */
   FP.chartByCategory = function (occ, limits) {
     const m = FP.categoryTotals(occ);
     const rows = Array.from(m.entries()).filter((e) => e[1] > 0).sort((a, b) => b[1] - a[1]);
     if (!rows.length) return emptyChart('Sem saídas por categoria neste mês');
-    const W = 360, rowH = 38, top = 6, labW = 0, barX = 8, barW = W - 16;
+    const W = 360, rowH = 40, top = 4, barX = 44, barW = W - barX - 8;
     const max = Math.max(...rows.map(([c, v]) => Math.max(v, limits.get(c) || 0)), 1);
     const svg = svgRoot(W, top + rows.length * rowH + 4, 'Saídas por categoria');
     rows.forEach(([cat, v], i) => {
       const y = top + i * rowH, lim = limits.get(cat);
       const stt = lim ? FP.limitState(v, lim) : null;
       const color = stt && stt.cls === 'danger' ? 'var(--state-danger)' : stt && stt.cls === 'warn' ? 'var(--state-warn)' : 'var(--accent-expense)';
-      svg.append(s('text', { x: barX + labW, y: y + 11, class: 'c-label', text: cat.toUpperCase() }));
+      svg.append(FP.catIcon(cat, { x: 4, y, width: 30, height: 30 }));
+      svg.append(s('text', { x: barX, y: y + 11, class: 'c-label', text: cat.toUpperCase() }));
       svg.append(s('text', { x: barX + barW, y: y + 11, class: 'c-label', 'text-anchor': 'end', text: fmtMoney(v) + (lim ? ' / ' + fmtMoney(lim) : '') }));
       svg.append(s('rect', { x: barX, y: y + 17, width: barW, height: 8, class: 'bar-track' }));
       svg.append(s('rect', { x: barX, y: y + 17, width: Math.max(2, (v / max) * barW), height: 8, style: st(color) }));

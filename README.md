@@ -9,7 +9,9 @@ Controle financeiro pessoal, feito para usar no celular. 富む (*tomu*) é "pro
 ## O que ele faz
 
 - Entradas, gastos, gastos fixos, assinaturas, parcelamentos e investimentos
-- Resumo do mês, saldo livre, tetos por categoria e evolução
+- Resumo do mês, saldo livre e gráficos de evolução
+- Ícone colorido em cada categoria
+- Tetos de gastos por categoria, opcionais e desligados de início (Evolução > Usar tetos)
 - Backup em arquivo, com senha (criptografado) ou sem
 - Planilha CSV do mês, do ano ou de tudo, para Excel e Google Planilhas
 - Senha opcional para abrir o app

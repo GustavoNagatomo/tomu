@@ -1,9 +1,9 @@
 /* Service worker: pré-cache offline-first com caminhos relativos */
-const CACHE = 'financas-pessoais-v7';
+const CACHE = 'financas-pessoais-v8';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './styles/styles.css',
-  './js/util.js', './js/db.js', './js/engine.js', './js/charts.js', './js/secure.js', './js/csv.js', './js/app.js',
+  './js/util.js', './js/db.js', './js/engine.js', './js/icons.js', './js/charts.js', './js/secure.js', './js/csv.js', './js/app.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/vazio.jpg'
 ];
 self.addEventListener('install', (e) => {

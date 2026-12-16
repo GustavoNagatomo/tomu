@@ -168,7 +168,7 @@
     const radios = items.map(([v, l]) => {
       const r = h('input', { type: 'radio', name, value: v });
       r.checked = v === value;
-      return [r, h('label', { class: 'chip' }, r, h('span', { text: l }))];
+      return [r, h('label', { class: 'chip' }, r, h('span', null, cls === 'cats' && FP.catIcon(v), l))];
     });
     const box = h('div', { class: 'chips ' + (cls || ''), role: 'radiogroup', 'aria-label': label, id: name }, radios.map((x) => x[1]));
     return { box,
@@ -246,7 +246,7 @@
             const oc = FP.occurrences(S.data, S.ym).find((o) => o.type === 'income' && o.id === rec.id);
             if (oc) val = oc.status;
           }
-          if (quick) input = chipGroup(id, fd.l, optsL.map((o) => [o.v, o.l]), fd.n === 'categoria' ? '' : val);
+          if (quick) input = chipGroup(id, fd.l, optsL.map((o) => [o.v, o.l]), fd.n === 'categoria' ? '' : val, fd.n === 'categoria' ? 'cats' : '');
           else input = h('select', { id }, optsL.map((o) => h('option', { value: o.v, text: o.l, selected: String(o.v) === String(val == null ? '' : val) })));
         } else if (fd.k === 'area') {
           input = h('textarea', { id, rows: 2, maxlength: 300 }); input.value = val || '';
@@ -445,6 +445,7 @@
         h('button', { type: 'button', class: 'btn ghost', 'aria-label': 'Editar ' + o.nome, text: 'Editar', onclick: () => editItem(o) }),
         h('button', { type: 'button', class: 'btn ghost del', 'aria-label': 'Excluir ' + o.nome, text: 'Excluir', onclick: () => deleteItem(o) })));
     const open = h('button', { type: 'button', class: 'item-open', 'data-id': o.id, 'aria-expanded': String(S.open === o.key), 'aria-controls': detId },
+      FP.catIcon(o.categoria),
       h('span', { class: 'item-main' },
         h('span', { class: 'item-title', text: o.nome }),
         h('span', { class: 'item-meta' }, meta.map((x) => (typeof x === 'string' ? h('span', { text: x }) : x)))),
@@ -534,14 +535,23 @@
       h('div', { class: 'kpi-sub', text: sub }));
   }
 
-  function limitRows(occ, onlyLimited) {
+  /* Tetos são opcionais e começam escondidos. Esconder não apaga os valores já definidos */
+  const TETOS = 'financas-tetos';
+  let showLimits = false;
+  try { showLimits = localStorage.getItem(TETOS) === '1'; } catch (e) { /* sem armazenamento: começa escondido */ }
+  function setShowLimits(on) {
+    showLimits = on;
+    try { if (on) localStorage.setItem(TETOS, '1'); else localStorage.removeItem(TETOS); } catch (e) { /* vale só até fechar */ }
+  }
+
+  function limitRows(occ) {
     const totals = FP.categoryTotals(occ);
     const lim = FP.limitsMap(S.data);
     const cats = Array.from(lim.keys()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
     return cats.map((c) => {
       const spent = totals.get(c) || 0, l = lim.get(c), ls = FP.limitState(spent, l);
       return h('div', { class: 'limit ' + ls.cls },
-        h('div', { class: 'limit-head' }, h('span', { text: c.toUpperCase() }), h('span', { class: 'num', text: fmtMoney(spent) + ' / ' + fmtMoney(l) })),
+        h('div', { class: 'limit-head' }, h('span', { class: 'limit-cat' }, FP.catIcon(c), c.toUpperCase()), h('span', { class: 'num', text: fmtMoney(spent) + ' / ' + fmtMoney(l) })),
         h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.min(100, Math.round(ls.pct)), 'aria-label': 'Teto ' + c },
           h('div', { class: 'progress-fill', style: 'width:' + Math.min(100, ls.pct) + '%' })),
         h('div', { class: 'limit-state', text: ls.label }));
@@ -565,11 +575,11 @@
       h('div', { class: 'split-legend' },
         h('span', null, h('b', { text: 'Pago ' }), h('span', { class: 'num', text: fmtMoney(sum.pago) })),
         h('span', null, h('b', { text: 'Pendente ' }), h('span', { class: 'num', text: fmtMoney(sum.pendente) }), ' · ' + sum.pendCount + ' item(ns)'))));
-    const lr = limitRows(occ);
-    root.append(h('section', { class: 'panel' },
+    const lr = showLimits ? limitRows(occ) : [];
+    if (lr.length) root.append(h('section', { class: 'panel' },
       h('h3', { class: 'panel-title' }, h('span', { class: 'sq' }), 'TETOS POR CATEGORIA'),
-      lr.length ? lr : h('p', { class: 'muted', text: 'Nenhum teto definido. Configure em Evolução.' }),
-      h('button', { type: 'button', class: 'btn ghost', text: lr.length ? 'Editar tetos' : 'Definir tetos', onclick: () => setTab('005') })));
+      lr,
+      h('button', { type: 'button', class: 'btn ghost', text: 'Editar tetos', onclick: () => { setTab('005'); $('#tetos').scrollIntoView({ block: 'center' }); } })));
     return root;
   }
 
@@ -610,13 +620,13 @@
       h('button', { type: 'button', class: 'pill' + (S.liq === v ? ' on' : ''), 'aria-pressed': String(S.liq === v), text: l, onclick: () => { S.liq = v; render(); } })));
     root.append(h('div', { class: 'charts' },
       card('SAÍDAS POR TIPO', FP.chartByType(sum)),
-      card('SAÍDAS POR CATEGORIA', FP.chartByCategory(occ, lim)),
+      card('SAÍDAS POR CATEGORIA', FP.chartByCategory(occ, showLimits ? lim : new Map())),
       card('ENTRADAS VS. SAÍDAS VS. INVESTIDO', FP.chartMonthly(S.data, S.ym)),
       card('PATRIMÔNIO INVESTIDO', h('div', null, liqPills, FP.chartPatrimony(S.data, S.ym, S.liq)))));
 
     // Tetos
     const totals = FP.categoryTotals(occ);
-    const rows = FP.expenseCategories(S.data).map((c) => {
+    const limitEditor = () => FP.expenseCategories(S.data).map((c) => {
       const cur = lim.get(c);
       const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: 'sem teto', 'aria-label': 'Teto mensal de ' + c, value: cur ? FP.centsToInput(cur) : '' });
       const msg = h('div', { class: 'field-error', role: 'alert' });
@@ -635,11 +645,13 @@
         } catch (e) { toast('Erro ao salvar teto: ' + e.message, 'err'); }
       };
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
-      return h('div', { class: 'limit-row' }, h('div', { class: 'limit-name' }, h('b', { text: c }), h('span', { class: 'muted num', text: 'Gasto no mês: ' + fmtMoney(totals.get(c) || 0) })),
+      return h('div', { class: 'limit-row' }, h('div', { class: 'limit-name' }, h('b', { class: 'limit-cat' }, FP.catIcon(c), c), h('span', { class: 'muted num', text: 'Gasto no mês: ' + fmtMoney(totals.get(c) || 0) })),
         input, h('button', { type: 'button', class: 'btn', text: 'Salvar', onclick: save }), msg);
     });
-    root.append(h('section', { class: 'panel' }, h('h3', { class: 'panel-title' }, h('span', { class: 'sq' }), 'TETOS MENSAIS POR CATEGORIA'),
-      h('p', { class: 'muted', text: 'Defina o limite de gastos de cada categoria. Deixe em branco e salve para remover o teto.' }), rows));
+    const limitsPanel = h('section', { class: 'panel' }, h('h3', { class: 'panel-title' }, h('span', { class: 'sq' }), 'TETOS DE GASTOS (OPCIONAL)'),
+      h('p', { class: 'muted', text: showLimits ? 'Defina o limite de gastos de cada categoria. Deixe em branco e salve para remover o teto. Esconder não apaga os valores.' : 'Um limite de gastos por mês para cada categoria.' }),
+      h('button', { type: 'button', id: 'tetos', class: 'btn', 'aria-expanded': String(showLimits), text: showLimits ? 'Esconder tetos' : 'Usar tetos', onclick: () => { const y = $('#tetos').getBoundingClientRect().top; setShowLimits(!showLimits); render(); const b = $('#tetos'); b.focus({ preventScroll: true }); window.scrollBy(0, b.getBoundingClientRect().top - y); } }),
+      showLimits && h('div', { class: 'limit-editor' }, limitEditor()));
 
     // Backup
     const fileIn = h('input', { type: 'file', accept: 'application/json,.json', class: 'sr-only', id: 'file-import', 'aria-label': 'Arquivo de backup JSON' });
@@ -650,7 +662,7 @@
       h('div', { class: 'row-actions' },
         h('button', { type: 'button', class: 'btn primary', text: 'Fazer backup', onclick: exportBackup }),
         h('button', { type: 'button', class: 'btn', text: 'Importar backup', onclick: () => fileIn.click() }),
-        h('button', { type: 'button', class: 'btn', text: 'Exportar planilha (CSV)', onclick: exportCsv }), fileIn)), lockPanel());
+        h('button', { type: 'button', class: 'btn', text: 'Exportar planilha (CSV)', onclick: exportCsv }), fileIn)), lockPanel(), limitsPanel);
     return root;
   }
 
@@ -899,6 +911,7 @@
         try { await FP.db.replaceAll({}); } catch (e) { err.textContent = 'Não foi possível apagar: ' + e.message; return; }
         FP.sec.removeLock();
         try { localStorage.removeItem(BK); } catch (e) { /* nada a limpar */ }
+        setShowLimits(false);
         while (modalStack.length) modalStack[modalStack.length - 1].close();
         S.data = null; focusBack = null;
         await open();
