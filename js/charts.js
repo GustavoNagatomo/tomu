@@ -3,7 +3,12 @@
   'use strict';
   const FP = g.FP;
   const { h, s, fmtMoney, fmtCompact } = FP;
-  const st = (c) => 'fill:' + c;
+  // barra pintada com marcador: tinta um pouco fora do lugar e contorno à mão por cima
+  const bar = (x, y, w, hgt, color, ...kids) => {
+    const d = FP.roughRect(x, y, w, hgt);
+    return s('g', null, s('path', { d, style: 'fill:' + color, transform: 'translate(1 .8)' }), s('path', { d, class: 'ink' }), kids);
+  };
+  const line = (x1, y1, x2, y2, cls) => s('path', { d: FP.roughPoly([[x1, y1], [x2, y2]], false, 1, 60), class: cls });
 
   function svgRoot(w, hgt, label) {
     return s('svg', { viewBox: '0 0 ' + w + ' ' + hgt, class: 'chart-svg', role: 'img', 'aria-label': label, preserveAspectRatio: 'xMidYMid meet' });
@@ -15,23 +20,19 @@
     const keys = ['fixed', 'sub', 'inst', 'var'];
     const total = FP.safeNum(sum.saidas);
     if (total <= 0) return emptyChart('Sem saídas registradas neste mês');
-    const R = 62, C = 2 * Math.PI * R;
     const svg = svgRoot(220, 220, 'Distribuição das saídas por tipo');
-    for (let i = 0; i < 60; i++) {
-      const a = (i / 60) * 2 * Math.PI, long = i % 5 === 0;
-      const r1 = 90, r2 = long ? 98 : 95;
-      svg.append(s('line', { x1: 110 + r1 * Math.cos(a), y1: 110 + r1 * Math.sin(a), x2: 110 + r2 * Math.cos(a), y2: 110 + r2 * Math.sin(a), class: 'tick' }));
+    for (let i = 0; i < 24; i++) { // raiozinhos em volta
+      const a = (i / 24) * 2 * Math.PI + 0.05 * Math.sin(i * 5), r2 = i % 2 ? 99 : 104;
+      svg.append(s('line', { x1: 110 + 93 * Math.cos(a), y1: 110 + 93 * Math.sin(a), x2: 110 + r2 * Math.cos(a), y2: 110 + r2 * Math.sin(a), class: 'tick' }));
     }
-    svg.append(s('circle', { cx: 110, cy: 110, r: R, class: 'ring-track' }));
     let acc = 0;
     keys.forEach((k) => {
       const v = sum.blocos[k];
       if (v <= 0) return;
-      const len = (v / total) * C;
-      svg.append(s('circle', { cx: 110, cy: 110, r: R, class: 'ring-seg', style: 'stroke:' + FP.TYPES[k].color,
-        'stroke-dasharray': len.toFixed(2) + ' ' + (C - len).toFixed(2), 'stroke-dashoffset': (-acc).toFixed(2),
-        transform: 'rotate(-90 110 110)' }, s('title', { text: FP.TYPES[k].short + ': ' + fmtMoney(v) })));
-      acc += len;
+      const ang = (v / total) * 2 * Math.PI, d = FP.roughArc(110, 110, 54, 82, acc, acc + ang);
+      svg.append(s('g', null, s('path', { d, style: 'fill:' + FP.TYPES[k].color, transform: 'translate(1.5 1)' }), s('path', { d, class: 'ink' }),
+        s('title', { text: FP.TYPES[k].short + ': ' + fmtMoney(v) })));
+      acc += ang;
     });
     svg.append(s('text', { x: 110, y: 104, class: 'c-small', 'text-anchor': 'middle', text: 'SAÍDAS' }));
     svg.append(s('text', { x: 110, y: 124, class: 'c-big', 'text-anchor': 'middle', text: fmtCompact(total) }));
@@ -57,9 +58,9 @@
       svg.append(FP.catIcon(cat, { x: 4, y, width: 30, height: 30 }));
       svg.append(s('text', { x: barX, y: y + 11, class: 'c-label', text: cat.toUpperCase() }));
       svg.append(s('text', { x: barX + barW, y: y + 11, class: 'c-label', 'text-anchor': 'end', text: fmtMoney(v) + (lim ? ' / ' + fmtMoney(lim) : '') }));
-      svg.append(s('rect', { x: barX, y: y + 17, width: barW, height: 8, class: 'bar-track' }));
-      svg.append(s('rect', { x: barX, y: y + 17, width: Math.max(2, (v / max) * barW), height: 8, style: st(color) }));
-      if (lim) svg.append(s('rect', { x: barX + (lim / max) * barW - 1, y: y + 13, width: 2, height: 16, style: 'fill:var(--ink-primary)' }, s('title', { text: 'Teto: ' + fmtMoney(lim) })));
+      svg.append(line(barX, y + 27, barX + barW, y + 27, 'grid'));
+      svg.append(bar(barX, y + 17, Math.max(2, (v / max) * barW), 10, color));
+      if (lim) svg.append(s('rect', { x: barX + (lim / max) * barW - 1, y: y + 13, width: 2.5, height: 17, rx: 1, style: 'fill:var(--ink-primary)' }, s('title', { text: 'Teto: ' + fmtMoney(lim) })));
     });
     return svg;
   };
@@ -82,7 +83,7 @@
     svg.append(defs);
     [0, 0.5, 1].forEach((f) => {
       const y = T + ch - f * ch;
-      svg.append(s('line', { x1: L, x2: W - R, y1: y, y2: y, class: 'grid' }));
+      svg.append(line(L, y, W - R, y, 'grid'));
       if (f > 0) svg.append(s('text', { x: 4, y: y - 3, class: 'c-tiny', text: fmtCompact(max * f) }));
     });
     rows.forEach((r, i) => {
@@ -91,16 +92,17 @@
         const bh = Math.max(v > 0 ? 2 : 0, (v / max) * ch);
         const x = gx + j * (bw + 2);
         const color = id === 'income' ? '--accent-income' : id === 'expense' ? '--accent-expense' : '--accent-invest';
-        svg.append(s('rect', r.proj
-          ? { x, y: T + ch - bh, width: bw, height: bh, style: 'fill:url(#hatch-' + id + ');stroke:var(' + color + ');stroke-width:1;stroke-dasharray:3 2' }
-          : { x, y: T + ch - bh, width: bw, height: bh, style: 'fill:var(' + color + ')' },
-        s('title', { text: name + ' ' + FP.fmtYM(r.m) + (r.proj ? ' (projeção)' : '') + ': ' + fmtMoney(v) })));
+        if (!bh) return;
+        const tip = s('title', { text: name + ' ' + FP.fmtYM(r.m) + (r.proj ? ' (projeção)' : '') + ': ' + fmtMoney(v) });
+        svg.append(r.proj
+          ? s('path', { d: FP.roughRect(x, T + ch - bh, bw, bh), style: 'fill:url(#hatch-' + id + ');stroke:var(' + color + ');stroke-width:1.2;stroke-dasharray:4 2.5' }, tip)
+          : bar(x, T + ch - bh, bw, bh, 'var(' + color + ')', tip));
       });
       const cx = L + i * gw + gw / 2;
       svg.append(s('text', { x: cx, y: H - 20, class: 'c-label' + (r.m === ym ? ' strong' : ''), 'text-anchor': 'middle', text: FP.monthShort(r.m) }));
       if (r.proj) svg.append(s('text', { x: cx, y: H - 7, class: 'c-tiny', 'text-anchor': 'middle', text: 'PROJ.' }));
     });
-    svg.append(s('line', { x1: L, x2: W - R, y1: T + ch, y2: T + ch, class: 'axis' }));
+    svg.append(line(L, T + ch, W - R, T + ch, 'axis'));
     const legend = h('div', { class: 'legend-row' },
       [['Entradas', 'var(--accent-income)'], ['Saídas', 'var(--accent-expense)'], ['Investido', 'var(--accent-invest)']].map(([n, c]) => h('span', null, h('i', { class: 'sw', style: 'background:' + c }), n)),
       h('span', null, h('i', { class: 'sw hatched' }), 'Projeção'));
@@ -121,13 +123,12 @@
     const y = (v) => T + (1 - (v - min) / span) * (H - T - B);
     const svg = svgRoot(W, H, 'Evolução do patrimônio investido');
     [min, (min + max) / 2, max].forEach((v) => {
-      svg.append(s('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid' }));
+      svg.append(line(L, y(v), W - R, y(v), 'grid'));
       svg.append(s('text', { x: L, y: y(v) - 3, class: 'c-tiny', text: fmtCompact(v) }));
     });
-    let d = 'M' + x(0).toFixed(1) + ' ' + y(vals[0]).toFixed(1);
-    for (let i = 1; i < n; i++) d += ' H' + x(i).toFixed(1) + ' V' + y(vals[i]).toFixed(1);
-    if (n === 1) d += ' h0';
-    svg.append(s('path', { d, class: 'step-line' }));
+    const pts = [[x(0), y(vals[0])]];
+    for (let i = 1; i < n; i++) pts.push([x(i), y(vals[i - 1])], [x(i), y(vals[i])]);
+    svg.append(s('path', { d: FP.roughPoly(pts), class: 'step-line' }));
     vals.forEach((v, i) => {
       if (i === 0 || v !== vals[i - 1]) svg.append(s('circle', { cx: x(i), cy: y(v), r: i === n - 1 ? 4 : 2.5, class: 'dot' }, s('title', { text: FP.fmtYM(months[i]) + ': ' + fmtMoney(v) })));
     });

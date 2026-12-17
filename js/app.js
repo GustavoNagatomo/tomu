@@ -491,7 +491,7 @@
       });
       if (!items.length) {
         if (base.length) list.append(h('li', { class: 'empty' }, h('p', { text: 'Nenhum lançamento corresponde aos filtros.' }), h('button', { type: 'button', class: 'btn', text: 'Limpar filtros', onclick: clear })));
-        else list.append(h('li', { class: 'empty blank' }, h('img', { src: './icons/vazio.jpg', alt: '', width: 480, height: 360 }), h('p', { text: 'Nada lançado neste mês.' }), h('button', { type: 'button', class: 'btn primary', text: 'Fazer um lançamento', onclick: quickAdd })));
+        else list.append(h('li', { class: 'empty blank' }, FP.emptyDoodle(), h('p', { text: 'Nada lançado neste mês.' }), h('button', { type: 'button', class: 'btn primary', text: 'Fazer um lançamento', onclick: quickAdd })));
       }
       moreBtn.hidden = limit === Infinity;
       moreBtn.textContent = 'Ver todos (' + items.length + ')';
@@ -956,7 +956,7 @@
     TABS.forEach(([code, label, short, icon]) => {
       const on = S.tab === code;
       const b = h('button', { type: 'button', role: 'tab', class: 'tab' + (on ? ' on' : ''), 'aria-selected': String(on), onclick: () => setTab(code) },
-        FP.s('svg', { viewBox: '0 0 24 24', class: 'tab-ic', 'aria-hidden': 'true' }, FP.s('path', { d: icon })),
+        FP.s('svg', { viewBox: '0 0 24 24', class: 'tab-ic', 'aria-hidden': 'true' }, FP.s('path', { d: FP.rough(icon) })),
         h('span', { class: 'tab-code', text: code }), h('span', { class: 'tab-label full', text: label }), h('span', { class: 'tab-label short', text: short }));
       nav.append(b);
       if (on && focused) b.focus({ preventScroll: true });

@@ -1,4 +1,5 @@
-/* Ícones coloridos das categorias: desenhos em SVG na grade 24x24, sem arquivos de imagem */
+/* Ícones coloridos das categorias: desenhos em SVG na grade 24x24, sem arquivos de imagem.
+   Cada forma vira duas camadas: a tinta, um pouco fora do lugar, e o contorno torto por cima (sketch.js) */
 (function (g) {
   'use strict';
   const FP = g.FP;
@@ -37,14 +38,24 @@
     'Outros': [BROWN, ['m4 7.8 8-4 8 4v8.9l-8 4.2-8-4.2z', BROWN], ['m4 7.8 8 4.2 8-4.2-8-4z', GOLD], ['M12 12v8.9', 'none']]
   };
   FP.CAT_ICONS = Object.keys(ICONS);
+  // manchas de tinta do fundo
+  const BLOBS = ['M9 1.5C15 .5 23 1 28 3.5 31.5 8 31.5 16 30.5 23 29 29.5 22 31 15 31 8 31 2 29 1.2 22 .5 15 1 5 9 1.5z', 'M6 2.5C13 .8 21 .6 26.5 2 31 5 31.3 12 31.2 18 31 26 28 30 21 30.8 13 31.6 5 31 2 26 .3 19 .5 7 6 2.5z', 'M11 1C19 .4 27 2 30 7 32 14 31 22 28.5 27.5 24 31.5 14 31.5 8 30.5 2 28 .6 21 .8 14 1.2 6 4 1.8 11 1z'];
 
   /* Categoria que não está na lista (backup antigo ou editado) usa o desenho de "Outros" */
   FP.catIcon = function (cat, attrs) {
-    const def = Object.prototype.hasOwnProperty.call(ICONS, cat) ? ICONS[cat] : ICONS.Outros;
+    if (!Object.prototype.hasOwnProperty.call(ICONS, cat)) cat = 'Outros';
+    const def = ICONS[cat], n = FP.CAT_ICONS.indexOf(cat);
     return FP.s('svg', Object.assign({ viewBox: '0 0 32 32', class: 'cat-ic', 'aria-hidden': 'true', focusable: 'false' }, attrs),
-      FP.s('rect', { width: 32, height: 32, rx: 7, fill: CREAM }),
-      FP.s('rect', { width: 32, height: 32, rx: 7, fill: def[0], 'fill-opacity': '.24' }),
-      FP.s('g', { transform: 'translate(4 4)', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' },
-        def.slice(1).map(([d, fill, stroke, w]) => FP.s('path', { d, fill, stroke: stroke || INK, 'stroke-width': w || 1.4 }))));
+      FP.s('path', { d: BLOBS[n % 3], fill: def[0], 'fill-opacity': '.26' }),
+      FP.s('g', { transform: 'translate(4 4) rotate(' + [-3, 2, 0, 3, -2][n % 5] + ' 12 12)', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' },
+        def.slice(1).map(([d, fill, stroke, w]) => {
+          const r = FP.rough(d);
+          return [fill !== 'none' && FP.s('path', { d: r, fill, transform: 'translate(.7 .6)' }), FP.s('path', { d: r, fill: 'none', stroke: stroke || INK, 'stroke-width': w || 1.5 })];
+        })));
   };
+  /* Prepara os desenhos aos poucos, com o app parado, para o formulário abrir sem espera */
+  const idle = g.requestIdleCallback || ((fn) => setTimeout(fn, 60));
+  const left = FP.CAT_ICONS.slice();
+  const warm = () => { if (left.length) { FP.catIcon(left.pop()); idle(warm); } };
+  g.addEventListener('load', () => setTimeout(warm, 400));
 })(window);

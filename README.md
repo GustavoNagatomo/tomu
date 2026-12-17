@@ -10,7 +10,7 @@ Controle financeiro pessoal, feito para usar no celular. 富む (*tomu*) é "pro
 
 - Entradas, gastos, gastos fixos, assinaturas, parcelamentos e investimentos
 - Resumo do mês, saldo livre e gráficos de evolução
-- Ícone colorido em cada categoria
+- Visual desenhado à mão, com ícone colorido em cada categoria
 - Tetos de gastos por categoria, opcionais e desligados de início (Evolução > Usar tetos)
 - Backup em arquivo, com senha (criptografado) ou sem
 - Planilha CSV do mês, do ano ou de tudo, para Excel e Google Planilhas
@@ -40,3 +40,5 @@ Só no navegador do aparelho em que você usa o app. Nada é enviado para servid
 ## Código
 
 HTML, CSS e JavaScript puros, sem dependências. Ao mudar qualquer arquivo do app, aumente o número em `CACHE` no `sw.js`, para os aparelhos receberem a versão nova.
+
+Fonte: [Shantell Sans](https://github.com/arrowtype/shantell-sans), licença SIL OFL 1.1 (`fonts/OFL.txt`), incluída no próprio site.

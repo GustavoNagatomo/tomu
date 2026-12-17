@@ -1,10 +1,10 @@
 /* Service worker: pré-cache offline-first com caminhos relativos */
-const CACHE = 'financas-pessoais-v8';
+const CACHE = 'financas-pessoais-v9';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
-  './styles/styles.css',
-  './js/util.js', './js/db.js', './js/engine.js', './js/icons.js', './js/charts.js', './js/secure.js', './js/csv.js', './js/app.js',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/vazio.jpg'
+  './styles/styles.css', './fonts/shantell-sans.woff2',
+  './js/util.js', './js/db.js', './js/engine.js', './js/sketch.js', './js/icons.js', './js/charts.js', './js/secure.js', './js/csv.js', './js/app.js',
+  './icons/icon-192.png', './icons/icon-512.png'
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
