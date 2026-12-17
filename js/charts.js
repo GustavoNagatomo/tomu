@@ -54,12 +54,11 @@
     rows.forEach(([cat, v], i) => {
       const y = top + i * rowH, lim = limits.get(cat);
       const stt = lim ? FP.limitState(v, lim) : null;
-      const color = stt && stt.cls === 'danger' ? 'var(--state-danger)' : stt && stt.cls === 'warn' ? 'var(--state-warn)' : 'var(--accent-expense)';
       svg.append(FP.catIcon(cat, { x: 4, y, width: 30, height: 30 }));
       svg.append(s('text', { x: barX, y: y + 11, class: 'c-label', text: cat.toUpperCase() }));
-      svg.append(s('text', { x: barX + barW, y: y + 11, class: 'c-label', 'text-anchor': 'end', text: fmtMoney(v) + (lim ? ' / ' + fmtMoney(lim) : '') }));
+      svg.append(s('text', { x: barX + barW, y: y + 11, class: 'c-label' + (stt ? ' ' + stt.cls : ''), 'text-anchor': 'end', text: (stt && stt.cls === 'danger' ? '! ' : '') + fmtMoney(v) + (lim ? ' / ' + fmtMoney(lim) : '') }));
       svg.append(line(barX, y + 27, barX + barW, y + 27, 'grid'));
-      svg.append(bar(barX, y + 17, Math.max(2, (v / max) * barW), 10, color));
+      svg.append(bar(barX, y + 17, Math.max(2, (v / max) * barW), 10, FP.catColor(cat)));
       if (lim) svg.append(s('rect', { x: barX + (lim / max) * barW - 1, y: y + 13, width: 2.5, height: 17, rx: 1, style: 'fill:var(--ink-primary)' }, s('title', { text: 'Teto: ' + fmtMoney(lim) })));
     });
     return svg;

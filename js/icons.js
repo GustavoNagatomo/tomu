@@ -3,8 +3,8 @@
 (function (g) {
   'use strict';
   const FP = g.FP;
-  const INK = '#272724', CREAM = '#FAF9F4', RED = '#C9523F', GREEN = '#5A9467', BLUE = '#4A82B0', GOLD = '#E3AE45',
-    PURPLE = '#8E72AB', TEAL = '#45938F', ORANGE = '#DB8638', PINK = '#CF7389', BROWN = '#A4754F', GRAY = '#A9A698';
+  const INK = '#272724', CREAM = '#FFFDF7', RED = '#D1705F', GREEN = '#73B07E', BLUE = '#6396C6', GOLD = '#EBBE68',
+    PURPLE = '#9680C4', TEAL = '#5CB3AD', ORANGE = '#E39D5C', PINK = '#D98BA4', BROWN = '#B08A63', GRAY = '#A9A698';
   const dot = (x, y, r) => 'M' + (x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0z';
 
   // categoria: [cor do fundo, [traçado, preenchimento, cor da linha], ...]
@@ -40,6 +40,9 @@
   FP.CAT_ICONS = Object.keys(ICONS);
   // manchas de tinta do fundo
   const BLOBS = ['M9 1.5C15 .5 23 1 28 3.5 31.5 8 31.5 16 30.5 23 29 29.5 22 31 15 31 8 31 2 29 1.2 22 .5 15 1 5 9 1.5z', 'M6 2.5C13 .8 21 .6 26.5 2 31 5 31.3 12 31.2 18 31 26 28 30 21 30.8 13 31.6 5 31 2 26 .3 19 .5 7 6 2.5z', 'M11 1C19 .4 27 2 30 7 32 14 31 22 28.5 27.5 24 31.5 14 31.5 8 30.5 2 28 .6 21 .8 14 1.2 6 4 1.8 11 1z'];
+
+  /* Cor da categoria: a barra do gráfico usa a mesma do ícone */
+  FP.catColor = (cat) => ICONS[Object.prototype.hasOwnProperty.call(ICONS, cat) ? cat : 'Outros'][0];
 
   /* Categoria que não está na lista (backup antigo ou editado) usa o desenho de "Outros" */
   FP.catIcon = function (cat, attrs) {

@@ -164,11 +164,12 @@
   const SAME = { valorCents: 'money', valorParcelaCents: 'money', data: 'date', dataInicio: 'date', dataPrimeiraParcela: 'date' };
 
   /* Botões de escolha única (radio nativo por baixo: funciona com setas e leitor de tela) */
+  const typeSwatch = (t) => h('i', { class: 'sw', 'aria-hidden': 'true', style: 'background:' + FP.TYPES[t].color });
   function chipGroup(name, label, items, value, cls) {
     const radios = items.map(([v, l]) => {
       const r = h('input', { type: 'radio', name, value: v });
       r.checked = v === value;
-      return [r, h('label', { class: 'chip' }, r, h('span', null, cls === 'cats' && FP.catIcon(v), l))];
+      return [r, h('label', { class: 'chip', style: cls === 'types' ? '--tint:' + FP.TYPES[v].tint : null }, r, h('span', null, cls === 'cats' && FP.catIcon(v), cls === 'types' && typeSwatch(v), l))];
     });
     const box = h('div', { class: 'chips ' + (cls || ''), role: 'radiogroup', 'aria-label': label, id: name }, radios.map((x) => x[1]));
     return { box,
@@ -516,7 +517,7 @@
     if (types.length > 1) {
       const defs = [['', 'Todos']].concat(types.map((t) => [t, FP.TYPES[t].short]));
       pills = h('div', { class: 'pills', role: 'group', 'aria-label': 'Filtrar por tipo' }, defs.map(([v, l]) => {
-        const b = h('button', { type: 'button', class: 'pill' + (f.type === v ? ' on' : ''), 'aria-pressed': String(f.type === v), text: l });
+        const b = h('button', { type: 'button', class: 'pill' + (f.type === v ? ' on' : ''), 'aria-pressed': String(f.type === v) }, v && typeSwatch(v), l);
         b.addEventListener('click', () => { f.type = v; pills.querySelectorAll('.pill').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); }); paint(); });
         return b;
       }));
@@ -595,7 +596,7 @@
   function viewSaidas(occ, sum) {
     return h('div', { class: 'view' },
       h('div', { class: 'strip four' }, ['fixed', 'sub', 'inst', 'var'].map((k) =>
-        h('div', { style: '--bar:' + FP.TYPES[k].color }, h('span', { class: 'strip-l', text: FP.TYPES[k].short.toUpperCase() }), h('b', { class: 'num', text: fmtMoney(sum.blocos[k]) }))),
+        h('div', { style: '--bar:' + FP.TYPES[k].color + ';--tint:' + FP.TYPES[k].tint }, h('span', { class: 'strip-l', text: FP.TYPES[k].short.toUpperCase() }), h('b', { class: 'num', text: fmtMoney(sum.blocos[k]) }))),
         h('div', { class: 'total' }, h('span', { class: 'strip-l', text: 'TOTAL' }), h('b', { class: 'num', text: fmtMoney(sum.saidas) }))),
       listPanel(['fixed', 'sub', 'inst', 'var'], 'saidas', occ));
   }

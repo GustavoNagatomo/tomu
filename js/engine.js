@@ -4,12 +4,12 @@
   const FP = g.FP;
 
   FP.TYPES = {
-    income: { store: 'incomes', label: 'Entrada', short: 'Entradas', color: 'var(--accent-income)' },
-    fixed: { store: 'fixedExpenses', label: 'Gasto Fixo', short: 'Fixos', color: 'var(--accent-fixed)' },
-    sub: { store: 'subscriptions', label: 'Assinatura', short: 'Assinaturas', color: 'var(--accent-sub)' },
-    inst: { store: 'installments', label: 'Parcelamento', short: 'Parcelamentos', color: 'var(--accent-install)' },
-    var: { store: 'variableExpenses', label: 'Gasto Variável', short: 'Variáveis', color: 'var(--accent-variable)' },
-    inv: { store: 'investments', label: 'Investimento', short: 'Investimentos', color: 'var(--accent-invest)' }
+    income: { store: 'incomes', label: 'Entrada', short: 'Entradas', color: 'var(--accent-income)', tint: 'var(--accent-income-bg)' },
+    fixed: { store: 'fixedExpenses', label: 'Gasto Fixo', short: 'Fixos', color: 'var(--accent-fixed)', tint: 'var(--accent-fixed-bg)' },
+    sub: { store: 'subscriptions', label: 'Assinatura', short: 'Assinaturas', color: 'var(--accent-sub)', tint: 'var(--accent-sub-bg)' },
+    inst: { store: 'installments', label: 'Parcelamento', short: 'Parcelamentos', color: 'var(--accent-install)', tint: 'var(--accent-install-bg)' },
+    var: { store: 'variableExpenses', label: 'Gasto Variável', short: 'Variáveis', color: 'var(--accent-variable)', tint: 'var(--accent-variable-bg)' },
+    inv: { store: 'investments', label: 'Investimento', short: 'Investimentos', color: 'var(--accent-invest)', tint: 'var(--accent-invest-bg)' }
   };
   FP.EXPENSE_TYPES = ['fixed', 'sub', 'inst', 'var'];
   FP.CATS = {

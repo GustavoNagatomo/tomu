@@ -1,5 +1,5 @@
 /* Service worker: pré-cache offline-first com caminhos relativos */
-const CACHE = 'financas-pessoais-v9';
+const CACHE = 'financas-pessoais-v10';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './styles/styles.css', './fonts/shantell-sans.woff2',
